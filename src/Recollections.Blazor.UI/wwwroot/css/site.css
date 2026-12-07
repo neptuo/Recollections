@@ -26073,9 +26073,6 @@ video.pswp__video {
   margin-right: calc(var(--bs-card-spacer-x) * -1);
 }
 
-.being-picker-nav {
-  gap: 0.25rem;
-}
 .being-picker-nav .nav-link {
   display: -webkit-box;
   display: -ms-flexbox;
@@ -26084,7 +26081,6 @@ video.pswp__video {
       -ms-flex-align: center;
           align-items: center;
   gap: 0.375rem;
-  padding: 0.25rem 0.75rem;
 }
 
 .icon-picker .modal-body .btn {
