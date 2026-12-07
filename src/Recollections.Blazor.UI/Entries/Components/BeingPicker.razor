@@ -8,7 +8,17 @@
                     {
                         <li class="nav-item">
                             <a class="nav-link d-flex align-items-center gap-2 @(group == ActiveGroup ? "active" : null)" aria-current="@(group == ActiveGroup ? "page" : null)" href="" @onclick="@(() => ActiveGroup = group)" @onclick:preventDefault>
-                                <Icon Identifier="@group.Icon" />
+                                @{
+                                    var selectedCount = GetSelectedCount(group);
+                                }
+                                @if (selectedCount > 0)
+                                {
+                                    <span class="badge rounded-pill text-bg-light">@selectedCount/@group.Beings.Count</span>
+                                }
+                                else
+                                {
+                                    <Icon Identifier="@group.Icon" />
+                                }
                                 @group.Name
                             </a>
                         </li>

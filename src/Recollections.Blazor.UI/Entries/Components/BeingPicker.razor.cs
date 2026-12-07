@@ -40,6 +40,9 @@ namespace Neptuo.Recollections.Entries.Components
         protected static readonly List<BeingListModel> EmptyBeings = new List<BeingListModel>();
         protected List<string> SelectedIds { get; } = new List<string>();
 
+        protected int GetSelectedCount(BeingFamilyGroup group)
+            => group.Beings.Count(b => SelectedIds.Contains(b.Id));
+
         private async Task LoadAsync()
         {
             IsLoading = true;
