@@ -1,4 +1,5 @@
 using Neptuo.Recollections.Entries;
+using Neptuo.Recollections.Tests.TestData.Images;
 using Xunit;
 
 namespace Neptuo.Recollections.Tests.Entries;
@@ -29,6 +30,31 @@ public class ImagePropertyReaderRegressionTests
         Assert.True(double.IsFinite(latitude.Value));
         Assert.True(double.IsFinite(longitude.Value));
         Assert.True(AltitudeBounds.IsValid(altitude));
+    }
+
+    [Fact]
+    public void SyntheticExifImage_WithSouthAndWestReferences_ReturnsNegativeCoordinates()
+    {
+        var imagePath = Path.Combine(Path.GetTempPath(), $"synthetic-exif-gps-{Guid.NewGuid():N}.jpg");
+        try
+        {
+            SyntheticExifImageGenerator.GenerateFixture(imagePath, latitude: -41.85228, longitude: -87.613);
+
+            using var stream = File.OpenRead(imagePath);
+            using var reader = new ImagePropertyReader(stream);
+
+            var latitude = reader.FindLatitude();
+            var longitude = reader.FindLongitude();
+            Assert.NotNull(latitude);
+            Assert.NotNull(longitude);
+            Assert.Equal(-41.85228d, latitude.Value, precision: 5);
+            Assert.Equal(-87.613d, longitude.Value, precision: 5);
+        }
+        finally
+        {
+            if (File.Exists(imagePath))
+                File.Delete(imagePath);
+        }
     }
 
     private static string GetSyntheticImagePath()
