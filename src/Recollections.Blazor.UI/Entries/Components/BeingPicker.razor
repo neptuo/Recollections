@@ -1,7 +1,32 @@
 ﻿<Modal @ref="Modal" Title="Select beings" CssClass="card-list" OnFormSubmit="@OnSubmit" IsOverflow="true">
     <ChildContent>
         <div class="d-grid gap-3">
-            <ListView Items="@Beings" IsLoading="@IsLoading" Context="being">
+            @if (Groups.Count > 1)
+            {
+                <ul class="nav nav-pills being-picker-nav">
+                    @foreach (var group in Groups)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link d-flex align-items-center gap-2 @(group == ActiveGroup ? "active" : null)" aria-current="@(group == ActiveGroup ? "page" : null)" href="" @onclick="@(() => ActiveGroup = group)" @onclick:preventDefault>
+                                @{
+                                    var selectedCount = GetSelectedCount(group);
+                                }
+                                @if (selectedCount > 0)
+                                {
+                                    <span class="badge rounded-pill text-bg-light">@selectedCount/@group.Beings.Count</span>
+                                }
+                                else
+                                {
+                                    <Icon Identifier="@group.Icon" />
+                                }
+                                @group.Name
+                            </a>
+                        </li>
+                    }
+                </ul>
+            }
+
+            <ListView Items="@(ActiveGroup?.Beings ?? EmptyBeings)" IsLoading="@IsLoading" Context="being">
                 <BeingCard
                     Model="being"
                     OnCardClick="@(() => OnItemClick(being.Id))"

@@ -3,6 +3,7 @@ using Neptuo.Logging;
 using Neptuo.Recollections.Accounts.Components;
 using Neptuo.Recollections.Components;
 using Neptuo.Recollections.Entries.Beings;
+using Neptuo.Recollections.Entries.Families;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -34,16 +35,26 @@ namespace Neptuo.Recollections.Entries.Components
         private bool isFirstShow = true;
 
         protected bool IsLoading { get; set; }
-        protected List<BeingListModel> Beings { get; } = new List<BeingListModel>();
+        protected List<BeingFamilyGroup> Groups { get; } = new List<BeingFamilyGroup>();
+        protected BeingFamilyGroup ActiveGroup { get; set; }
+        protected static readonly List<BeingListModel> EmptyBeings = new List<BeingListModel>();
         protected List<string> SelectedIds { get; } = new List<string>();
+
+        protected int GetSelectedCount(BeingFamilyGroup group)
+            => group.Beings.Count(b => SelectedIds.Contains(b.Id));
 
         private async Task LoadAsync()
         {
             IsLoading = true;
             StateHasChanged();
 
-            Beings.Clear();
-            Beings.AddRange(await Api.GetBeingListAsync());
+            Task<List<BeingListModel>> beingsTask = Api.GetBeingListAsync();
+            Task<List<FamilyListModel>> familiesTask = Api.GetFamilyListAsync();
+            await Task.WhenAll(beingsTask, familiesTask);
+
+            Groups.Clear();
+            Groups.AddRange(BeingFamilyGroups.Create(beingsTask.Result, familiesTask.Result, UserState.UserId));
+            ActiveGroup = Groups.FirstOrDefault();
             IsLoading = false;
 
             StateHasChanged();

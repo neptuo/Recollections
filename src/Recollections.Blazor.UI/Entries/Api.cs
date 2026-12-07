@@ -4,6 +4,7 @@ using Neptuo.Activators;
 using Neptuo.Recollections.Commons.Exceptions;
 using Neptuo.Recollections.Components;
 using Neptuo.Recollections.Entries.Beings;
+using Neptuo.Recollections.Entries.Families;
 using Neptuo.Recollections.Entries.Stories;
 using Neptuo.Recollections.Sharing;
 using System;
@@ -191,6 +192,30 @@ namespace Neptuo.Recollections.Entries
 
         public Task DeleteBeingAsync(string beingId)
             => faultHandler.Wrap(http.DeleteAsync($"beings/{beingId}"));
+
+        public Task<List<FamilyListModel>> GetFamilyListAsync()
+            => faultHandler.Wrap(http.GetFromJsonAsync<List<FamilyListModel>>("families"));
+
+        public Task<AuthorizedModel<FamilyModel>> GetFamilyAsync(string familyId)
+            => faultHandler.Wrap(http.GetFromJsonAsync<AuthorizedModel<FamilyModel>>($"families/{familyId}"));
+
+        public Task<List<BeingListModel>> GetFamilyCandidatesAsync(string familyId)
+            => faultHandler.Wrap(http.GetFromJsonAsync<List<BeingListModel>>($"families/{familyId}/candidates"));
+
+        public Task<FamilyModel> CreateFamilyAsync(FamilyModel model)
+            => faultHandler.Wrap(http.PostAsJsonAsync<FamilyModel, FamilyModel>("families", model));
+
+        public Task UpdateFamilyAsync(FamilyModel model)
+            => faultHandler.Wrap(http.PutAsJsonAsync($"families/{model.Id}", model));
+
+        public Task DeleteFamilyAsync(string familyId)
+            => faultHandler.Wrap(http.DeleteAsync($"families/{familyId}"));
+
+        public Task AddFamilyBeingAsync(string familyId, string beingId)
+            => faultHandler.Wrap(http.PutAsync($"families/{familyId}/beings/{beingId}", null));
+
+        public Task RemoveFamilyBeingAsync(string familyId, string beingId)
+            => faultHandler.Wrap(http.DeleteAsync($"families/{familyId}/beings/{beingId}"));
 
         public Task<List<EntryBeingModel>> GetEntryBeingsAsync(string entryId)
             => faultHandler.Wrap(http.GetFromJsonAsync<List<EntryBeingModel>>($"entries/{entryId}/beings"));

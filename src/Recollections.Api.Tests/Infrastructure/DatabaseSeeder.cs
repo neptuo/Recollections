@@ -248,6 +248,22 @@ public static class DatabaseSeeder
         await db.SaveChangesAsync();
     }
 
+    public static async Task SeedFamily(EntriesDataContext db, string familyId, string userId, params string[] beingIds)
+    {
+        db.Families.Add(new Family
+        {
+            Id = familyId,
+            UserId = userId,
+            Name = $"Family {familyId}",
+            Created = DateTime.UtcNow,
+        });
+
+        foreach (var being in db.Beings.Where(b => beingIds.Contains(b.Id)))
+            being.FamilyId = familyId;
+
+        await db.SaveChangesAsync();
+    }
+
     public static async Task SeedBeingShare(EntriesDataContext db, string beingId, string userId, Permission permission)
     {
         db.BeingShares.Add(new BeingShare(beingId, userId) { Permission = (int)permission });

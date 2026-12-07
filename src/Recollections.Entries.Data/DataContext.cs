@@ -26,6 +26,8 @@ namespace Neptuo.Recollections.Entries
         public DbSet<Being> Beings { get; set; }
         public DbSet<BeingShare> BeingShares { get; set; }
 
+        public DbSet<Family> Families { get; set; }
+
         public DataContext(DbContextOptions<DataContext> options, SchemaOptions<DataContext> schema)
             : base(options)
         {
@@ -53,6 +55,12 @@ namespace Neptuo.Recollections.Entries
 
             modelBuilder.Entity<BeingShare>()
                 .HasKey(s => new { s.UserId, s.BeingId });
+
+            modelBuilder.Entity<Being>()
+                .HasOne(b => b.Family)
+                .WithMany()
+                .HasForeignKey(b => b.FamilyId)
+                .OnDelete(DeleteBehavior.SetNull);
 
             if (!String.IsNullOrEmpty(schema.Name))
             {

@@ -1,0 +1,56 @@
+﻿@page "/families/{FamilyId}"
+@inherits UserStateAuthenticatedComponentBase
+
+<DocumentTitle Value="@(Model?.Name ?? "Family...")" />
+
+<LoadingSection IsLoading="@(Model == null)">
+    <PermissionContainer State="@Permissions">
+        <ActionMenu>
+            <ItemGroup Text="@Model.Name">
+                <PermissionView Request="PermissionRequest.Write">
+                    <Item Icon="user-plus" Text="Add beings" OnClick="ShowCandidatesAsync" Title="Add beings" />
+                </PermissionView>
+                <ShareLinkButton Layout="ButtonLayout.Item" />
+                @if (Permissions.IsOwner)
+                {
+                    <Item Icon="trash-alt" Text="Delete Family" OnClick="DeleteAsync" CssClass="text-danger" Title="Delete Family" />
+                }
+            </ItemGroup>
+        </ActionMenu>
+
+        <div class="my-sm-3 card-list">
+            <InlineTitleEdit Value="@Model.Name" ValueChanged="@(async value => await SaveNameAsync(value))" />
+            <h2 class="icon">
+                <InlineLink Value="@Model.Icon" PlaceHolder="people-roof" OnClick="@(() => IconPicker.Show())">
+                    <ValueContent Context="identifier">
+                        <Icon Identifier="@identifier" />
+                    </ValueContent>
+                </InlineLink>
+            </h2>
+
+            <div class="row mt-3">
+                <ListView Items="@Model.Beings" IsLoading="false" EmptyMessage="There are no beings in this family..." EmptyColWrapper="true" Context="being">
+                    <div class="col-sm-12 col-md-6 col-lg-4 col-xl-3 mb-4">
+                        <BeingCard Model="being" CardCssClass="h-100" OnCardClick="@(() => Navigator.OpenBeingDetail(being.Id))" />
+                    </div>
+                </ListView>
+            </div>
+        </div>
+    </PermissionContainer>
+
+    <BeingIconPicker @ref="IconPicker" Value="@Model.Icon" Selected="@(async value => await SaveIconAsync(value))" />
+
+    <Modal @ref="CandidatesModal" Title="Add beings" CssClass="card-list" IsOverflow="true">
+        <ChildContent>
+            <div class="d-grid gap-3">
+                <ListView Items="@Candidates" IsLoading="@IsCandidatesLoading" EmptyMessage="There are no other beings you can add..." Context="being">
+                    <BeingCard Model="being" OnCardClick="@(() => AddBeingAsync(being))" CardCssClass="no-hover flex-grow-1" HasBody="false">
+                        <BeforeTitleContent>
+                            <Icon Identifier="plus" CssClass="uniform me-1" />
+                        </BeforeTitleContent>
+                    </BeingCard>
+                </ListView>
+            </div>
+        </ChildContent>
+    </Modal>
+</LoadingSection>

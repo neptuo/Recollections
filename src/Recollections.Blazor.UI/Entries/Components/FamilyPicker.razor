@@ -1,0 +1,30 @@
+<Modal @ref="Modal" Title="Select a family" CssClass="card-list" IsOverflow="true" AutoFocus="@(SelectedFamilyId != null)">
+    <ChildContent>
+        <div class="d-grid gap-3">
+            <ListView Items="@Families" IsLoading="@IsLoading" EmptyMessage="You don't have any family..." Context="family">
+                <FamilyCard
+                    Model="@family"
+                    OnCardClick="@(async () => await SelectAsync(family))"
+                    CardCssClass="@($"no-hover flex-grow-1 {(SelectedFamilyId == family.Id ? "selected" : String.Empty)}")"
+                    HasBody="false"
+                    IsAutoFocus="@(SelectedFamilyId == family.Id)"
+                >
+                    <BeforeTitleContent>
+                        <CheckboxIcon
+                            IsChecked="@(SelectedFamilyId == family.Id)"
+                            CssClass="uniform me-1"
+                        />
+                    </BeforeTitleContent>
+                    <AfterTitleContent>
+                        <span @onclick:stopPropagation="true">
+                            <Icon Identifier="circle-info fs-5 card-header-spread-icon" OnClick="@(() => { Modal.Hide(); Navigator.OpenFamilyDetail(family.Id); })" />
+                        </span>
+                    </AfterTitleContent>
+                </FamilyCard>
+            </ListView>
+        </div>
+    </ChildContent>
+    <Buttons>
+        <button class="btn btn-secondary btn-sm-expand" @onclick="(async () => await SelectAsync(null))">No family</button>
+    </Buttons>
+</Modal>

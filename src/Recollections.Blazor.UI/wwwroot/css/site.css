@@ -26073,6 +26073,11 @@ video.pswp__video {
   margin-right: calc(var(--bs-card-spacer-x) * -1);
 }
 
+.being-picker-nav {
+  --bs-nav-pills-link-active-bg: var(--bs-secondary);
+  --bs-nav-link-color: var(--bs-body-color);
+}
+
 .icon-picker .modal-body .btn {
   width: 20%;
   font-size: 2.9rem;

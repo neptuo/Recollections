@@ -19,6 +19,9 @@ namespace Neptuo.Recollections.Entries
         public string Icon { get; set; }
         public string Text { get; set; }
 
+        public string FamilyId { get; set; }
+        public Family Family { get; set; }
+
         public DateTime? BirthDate { get; set; }
 
         public int? NameDayMonth { get; set; }

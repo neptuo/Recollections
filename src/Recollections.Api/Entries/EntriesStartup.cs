@@ -42,6 +42,8 @@ namespace Neptuo.Recollections.Entries
 
             services
                 .AddTransient<UserBeingService>()
+                .AddTransient<BeingListMapper>()
+                .AddTransient<FamilyAccessService>()
                 .AddTransient<IEventHandler<UserRegistered>, UserHandler>();
 
             services

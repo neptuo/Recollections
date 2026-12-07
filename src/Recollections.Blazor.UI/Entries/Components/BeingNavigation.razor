@@ -1,17 +1,25 @@
 @inject Navigator Navigator
 
 <div class="btn-group" role="group" aria-label="Being view">
-    <a class="btn @(!IsUpcoming ? "btn-secondary" : "btn-outline-secondary")" aria-current="@(!IsUpcoming ? "page" : null)" href="@Navigator.UrlBeings()">
-        <Icon Identifier="users" CssClass="me-1" />
-        Beings
-    </a>
-    <a class="btn @(IsUpcoming ? "btn-secondary" : "btn-outline-secondary")" aria-current="@(IsUpcoming ? "page" : null)" href="@Navigator.UrlUpcomingBeings()">
-        <Icon Identifier="cake-candles" CssClass="me-1" />
-        Upcoming
-    </a>
+    @TabLink(Tab.Beings, Navigator.UrlBeings(), "users", "Beings")
+    @TabLink(Tab.Upcoming, Navigator.UrlUpcomingBeings(), "cake-candles", "Upcoming")
+    @TabLink(Tab.Families, Navigator.UrlFamilies(), "people-roof", "Families")
 </div>
 
 @code {
+    public enum Tab
+    {
+        Beings,
+        Upcoming,
+        Families
+    }
+
     [Parameter]
-    public bool IsUpcoming { get; set; }
+    public Tab Current { get; set; }
+
+    private RenderFragment TabLink(Tab tab, string url, string icon, string text) =>
+        @<a class="btn @(Current == tab ? "btn-secondary" : "btn-outline-secondary")" aria-current="@(Current == tab ? "page" : null)" href="@url">
+            <Icon Identifier="@icon" CssClass="me-1" />
+            @text
+        </a>;
 }

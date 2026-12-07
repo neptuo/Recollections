@@ -32,7 +32,7 @@ namespace Neptuo.Recollections.Entries.Controllers
         protected IActionResult PremiumRequired()
             => StatusCode(StatusCodes.Status402PaymentRequired);
 
-        private async Task<IActionResult> RunAsync<T>(T entity, Permission sharePermission, Func<T, string, Task<Permission?>> permissionGetter, Func<T, Permission, Task<IActionResult>> handler)
+        protected async Task<IActionResult> RunAsync<T>(T entity, Permission sharePermission, Func<T, string, Task<Permission?>> permissionGetter, Func<T, Permission, Task<IActionResult>> handler)
         {            
             if (entity == null)
                 return NotFound();
