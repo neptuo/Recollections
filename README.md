@@ -12,7 +12,8 @@ Here are some tips and tricks.
 
 ### Run dev mode
 
-We have an Aspire app host.
+Install the .NET 11 SDK and [Aspire CLI 17 or later](https://aspire.dev/get-started/install-cli/).
+We have a single-file C# Aspire app host.
 
 - `dotnet tool restore`
 - `dotnet run ./src/AppHost.cs`
