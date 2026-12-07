@@ -26073,16 +26073,6 @@ video.pswp__video {
   margin-right: calc(var(--bs-card-spacer-x) * -1);
 }
 
-.being-picker-nav .nav-link {
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-box-align: center;
-      -ms-flex-align: center;
-          align-items: center;
-  gap: 0.375rem;
-}
-
 .icon-picker .modal-body .btn {
   width: 20%;
   font-size: 2.9rem;
