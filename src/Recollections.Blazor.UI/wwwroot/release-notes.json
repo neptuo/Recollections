@@ -7,7 +7,9 @@
             "Organize beings into families with dedicated family pages and links from being details",
             "Find beings more easily with family-grouped being pickers"
         ],
-        "bugFixes": []
+        "bugFixes": [
+            "New photo and video uploads now correctly read locations in the southern and western hemispheres"
+        ]
     },
     {
         "version": "0.23.1",
