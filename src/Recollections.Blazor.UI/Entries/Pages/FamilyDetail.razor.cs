@@ -6,6 +6,7 @@ using Neptuo.Recollections.Entries.Components;
 using Neptuo.Recollections.Entries.Families;
 using Neptuo.Recollections.Sharing;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Neptuo.Recollections.Entries.Pages
@@ -92,7 +93,12 @@ namespace Neptuo.Recollections.Entries.Pages
             if (await Navigator.AskAsync($"Do you really want to remove '{being.Name}' from family '{Model.Name}'?"))
             {
                 await Api.RemoveFamilyBeingAsync(Model.Id, being.Id);
-                await LoadAsync();
+
+                // Non-owners see the family only through its members they can read.
+                if (!Permissions.IsOwner && Model.Beings.All(b => b.Id == being.Id))
+                    Navigator.OpenFamilies();
+                else
+                    await LoadAsync();
             }
         }
 
