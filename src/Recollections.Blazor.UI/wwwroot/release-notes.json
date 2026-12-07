@@ -1,5 +1,15 @@
 [
     {
+        "version": "0.24.0",
+        "milestone": 65,
+        "breakingChanges": [],
+        "newFeatures": [
+            "Organize beings into families with dedicated family pages and links from being details",
+            "Find beings more easily with family-grouped being pickers"
+        ],
+        "bugFixes": []
+    },
+    {
         "version": "0.23.1",
         "milestone": 64,
         "breakingChanges": [],
