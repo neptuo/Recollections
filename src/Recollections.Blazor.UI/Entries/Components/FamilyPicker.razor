@@ -12,12 +12,13 @@
                     <BeforeTitleContent>
                         <CheckboxIcon
                             IsChecked="@(SelectedFamilyId == family.Id)"
-                            OnClick="@(async () => await SelectAsync(family))"
                             CssClass="uniform me-1"
                         />
                     </BeforeTitleContent>
                     <AfterTitleContent>
-                        <Icon Identifier="circle-info fs-5 card-header-spread-icon" OnClick="@(() => { Modal.Hide(); Navigator.OpenFamilyDetail(family.Id); })" />
+                        <span @onclick:stopPropagation="true">
+                            <Icon Identifier="circle-info fs-5 card-header-spread-icon" OnClick="@(() => { Modal.Hide(); Navigator.OpenFamilyDetail(family.Id); })" />
+                        </span>
                     </AfterTitleContent>
                 </FamilyCard>
             </ListView>

@@ -57,6 +57,9 @@ namespace Neptuo.Recollections.Entries.Pages
 
         protected async Task SaveFamilyAsync(FamilyListModel family)
         {
+            if (!await FamilyMoveConfirmation.ConfirmAsync(Navigator, Model.Name, Model.FamilyId, family?.Id, family?.Name))
+                return;
+
             if (family == null)
                 await Api.RemoveFamilyBeingAsync(Model.FamilyId, Model.Id);
             else

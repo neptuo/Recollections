@@ -46,7 +46,13 @@ namespace Neptuo.Recollections.Entries.Pages
 
         protected async Task LoadAsync()
         {
-            (Model, _, Permission userPermission) = await Api.GetFamilyAsync(FamilyId);
+            string requestedFamilyId = FamilyId;
+            (FamilyModel model, _, Permission userPermission) = await Api.GetFamilyAsync(requestedFamilyId);
+
+            if (requestedFamilyId != FamilyId)
+                return;
+
+            Model = model;
 
             Permissions.IsEditable = UserState.IsEditable && userPermission == Permission.CoOwner;
             Permissions.IsOwner = UserState.UserId == Model.UserId;
@@ -80,7 +86,7 @@ namespace Neptuo.Recollections.Entries.Pages
 
         protected async Task AddBeingAsync(BeingListModel being)
         {
-            if (being.FamilyId != null && !await Navigator.AskAsync($"'{being.Name}' is already in another family. Do you want to move it to '{Model.Name}'?"))
+            if (!await FamilyMoveConfirmation.ConfirmAsync(Navigator, being.Name, being.FamilyId, Model.Id, Model.Name))
                 return;
 
             await Api.AddFamilyBeingAsync(Model.Id, being.Id);

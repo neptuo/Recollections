@@ -11,9 +11,10 @@
                     <Item Icon="user-plus" Text="Add beings" OnClick="ShowCandidatesAsync" Title="Add beings" />
                 </PermissionView>
                 <ShareLinkButton Layout="ButtonLayout.Item" />
-                <PermissionView Request="PermissionRequest.Owner">
+                @if (Permissions.IsOwner)
+                {
                     <Item Icon="trash-alt" Text="Delete Family" OnClick="DeleteAsync" CssClass="text-danger" Title="Delete Family" />
-                </PermissionView>
+                }
             </ItemGroup>
         </ActionMenu>
 

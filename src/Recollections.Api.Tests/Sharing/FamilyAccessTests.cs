@@ -54,7 +54,7 @@ public class FamilyAccessTests : IClassFixture<ApiFactory>, IAsyncLifetime
             await DatabaseSeeder.SeedBeing(entriesDb, InheritedBeingId, OwnerUserId, isSharingInherited: true);
             await DatabaseSeeder.SeedBeing(entriesDb, PrivateBeingId, OwnerUserId, isSharingInherited: false);
             await DatabaseSeeder.SeedBeing(entriesDb, AddableBeingId, OwnerUserId, isSharingInherited: true);
-            await DatabaseSeeder.SeedBeing(entriesDb, DeletedFamilyBeingId, OwnerUserId, isSharingInherited: true);
+            await DatabaseSeeder.SeedBeing(entriesDb, DeletedFamilyBeingId, OwnerUserId, isSharingInherited: false);
             await DatabaseSeeder.SeedBeing(entriesDb, CoOwnerBeingId, CoOwnerUserId, isSharingInherited: false);
             await DatabaseSeeder.SeedBeing(entriesDb, SharedReadBeingId, OwnerUserId, isSharingInherited: false);
             await DatabaseSeeder.SeedBeingShare(entriesDb, SharedReadBeingId, CoOwnerUserId, Permission.Read);

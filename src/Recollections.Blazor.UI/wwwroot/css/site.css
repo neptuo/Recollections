@@ -26075,7 +26075,7 @@ video.pswp__video {
 
 .being-picker-nav {
   --bs-nav-pills-link-active-bg: var(--bs-secondary);
-  --bs-nav-link-color: var(--bs-light);
+  --bs-nav-link-color: var(--bs-body-color);
 }
 
 .icon-picker .modal-body .btn {
