@@ -36,6 +36,8 @@ namespace Neptuo.Recollections.Entries.Components
 
         protected bool IsLoading { get; set; }
         protected List<BeingFamilyGroup> Groups { get; } = new List<BeingFamilyGroup>();
+        protected BeingFamilyGroup ActiveGroup { get; set; }
+        protected static readonly List<BeingListModel> EmptyBeings = new List<BeingListModel>();
         protected List<string> SelectedIds { get; } = new List<string>();
 
         private async Task LoadAsync()
@@ -49,6 +51,7 @@ namespace Neptuo.Recollections.Entries.Components
 
             Groups.Clear();
             Groups.AddRange(BeingFamilyGroups.Create(beingsTask.Result, familiesTask.Result, UserState.UserId));
+            ActiveGroup = Groups.FirstOrDefault();
             IsLoading = false;
 
             StateHasChanged();

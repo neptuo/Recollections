@@ -12,7 +12,7 @@ namespace Neptuo.Recollections.Entries.Components
         public string Name { get; init; }
         public string Icon { get; init; }
         public List<BeingListModel> Beings { get; } = new List<BeingListModel>();
-        public bool IsExpanded { get; set; }
+        public bool IsDefault { get; init; }
     }
 
     public static class BeingFamilyGroups
@@ -20,7 +20,7 @@ namespace Neptuo.Recollections.Entries.Components
         public const string OtherName = "Other";
 
         /// <summary>
-        /// Groups beings by family. The family of the current user's being is first and expanded,
+        /// Groups beings by family. The family of the current user's being is first and marked as default,
         /// other families follow by name and beings without a (known) family are in a trailing "Other" group.
         /// </summary>
         public static List<BeingFamilyGroup> Create(IEnumerable<BeingListModel> beings, IEnumerable<FamilyListModel> families, string currentUserId)
@@ -44,7 +44,7 @@ namespace Neptuo.Recollections.Entries.Components
                     FamilyId = family.Id,
                     Name = family.Name,
                     Icon = family.Icon ?? "people-roof",
-                    IsExpanded = family.Id == currentFamilyId
+                    IsDefault = family.Id == currentFamilyId
                 };
                 group.Beings.AddRange(familyBeings);
                 groups.Add(group);
@@ -52,18 +52,14 @@ namespace Neptuo.Recollections.Entries.Components
 
             groups.Sort((a, b) =>
             {
-                if (a.IsExpanded != b.IsExpanded)
-                    return a.IsExpanded ? -1 : 1;
+                if (a.IsDefault != b.IsDefault)
+                    return a.IsDefault ? -1 : 1;
 
                 return String.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase);
             });
 
             if (other.Beings.Count > 0)
-            {
-                // When there is no family at all, there is nothing to collapse.
-                other.IsExpanded = groups.Count == 0;
                 groups.Add(other);
-            }
 
             return groups;
         }
