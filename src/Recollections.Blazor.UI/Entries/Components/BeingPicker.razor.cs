@@ -67,9 +67,6 @@ namespace Neptuo.Recollections.Entries.Components
             Log.Info($"Selected beings: '{String.Join(", ", SelectedIds)}'.");
         }
 
-        private bool HasSelectedBeing(BeingFamilyGroup group)
-            => group.Beings.Any(b => SelectedIds.Contains(b.Id));
-
         private void OnSubmit()
         {
             Hide();

@@ -10,10 +10,6 @@
                             <a class="nav-link d-flex align-items-center gap-2 @(group == ActiveGroup ? "active" : null)" aria-current="@(group == ActiveGroup ? "page" : null)" href="" @onclick="@(() => ActiveGroup = group)" @onclick:preventDefault>
                                 <Icon Identifier="@group.Icon" />
                                 @group.Name
-                                @if (HasSelectedBeing(group))
-                                {
-                                    <span title="Contains selected beings">*</span>
-                                }
                             </a>
                         </li>
                     }
