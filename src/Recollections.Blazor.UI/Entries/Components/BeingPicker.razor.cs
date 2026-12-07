@@ -67,11 +67,8 @@ namespace Neptuo.Recollections.Entries.Components
             Log.Info($"Selected beings: '{String.Join(", ", SelectedIds)}'.");
         }
 
-        private string FormatGroupCount(BeingFamilyGroup group)
-        {
-            int selected = group.Beings.Count(b => SelectedIds.Contains(b.Id));
-            return selected > 0 ? $"{selected}/{group.Beings.Count}" : group.Beings.Count.ToString();
-        }
+        private bool HasSelectedBeing(BeingFamilyGroup group)
+            => group.Beings.Any(b => SelectedIds.Contains(b.Id));
 
         private void OnSubmit()
         {

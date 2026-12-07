@@ -3,14 +3,17 @@
         <div class="d-grid gap-3">
             @if (Groups.Count > 1)
             {
-                <ul class="nav nav-underline being-picker-nav">
+                <ul class="nav nav-pills being-picker-nav">
                     @foreach (var group in Groups)
                     {
                         <li class="nav-item">
                             <a class="nav-link d-flex align-items-center gap-2 @(group == ActiveGroup ? "active" : null)" aria-current="@(group == ActiveGroup ? "page" : null)" href="" @onclick="@(() => ActiveGroup = group)" @onclick:preventDefault>
                                 <Icon Identifier="@group.Icon" />
                                 @group.Name
-                                <span class="badge rounded-pill text-bg-secondary">@FormatGroupCount(group)</span>
+                                @if (HasSelectedBeing(group))
+                                {
+                                    <span title="Contains selected beings">*</span>
+                                }
                             </a>
                         </li>
                     }
