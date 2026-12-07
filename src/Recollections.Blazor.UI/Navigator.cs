@@ -235,5 +235,17 @@ namespace Neptuo.Recollections
 
         public void OpenBeingDetail(string beingId)
             => uri.NavigateTo(UrlBeingDetail(beingId));
+
+        public string UrlFamilies()
+            => "/families";
+
+        public void OpenFamilies()
+            => uri.NavigateTo(UrlFamilies());
+
+        public string UrlFamilyDetail(string familyId)
+            => $"/families/{familyId}";
+
+        public void OpenFamilyDetail(string familyId)
+            => uri.NavigateTo(UrlFamilyDetail(familyId));
     }
 }

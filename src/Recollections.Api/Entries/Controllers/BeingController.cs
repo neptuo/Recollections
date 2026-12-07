@@ -24,10 +24,13 @@ namespace Neptuo.Recollections.Entries.Controllers
         private readonly ShareDeleter shareDeleter;
         private readonly FreeLimitsChecker freeLimits;
         private readonly IConnectionProvider connections;
+        private readonly BeingListMapper beingListMapper;
 
-        public BeingController(DataContext db, IUserNameProvider userNames, ShareStatusService shareStatus, ShareDeleter shareDeleter, FreeLimitsChecker freeLimits, IConnectionProvider connections)
+        public BeingController(DataContext db, IUserNameProvider userNames, ShareStatusService shareStatus, ShareDeleter shareDeleter, FreeLimitsChecker freeLimits, IConnectionProvider connections, BeingListMapper beingListMapper)
             : base(db, shareStatus)
         {
+            Ensure.NotNull(beingListMapper, "beingListMapper");
+            this.beingListMapper = beingListMapper;
             Ensure.NotNull(db, "db");
             Ensure.NotNull(userNames, "userNames");
             Ensure.NotNull(shareStatus, "shareStatus");
@@ -59,25 +62,7 @@ namespace Neptuo.Recollections.Entries.Controllers
                 .OrderBy(b => b.Name)
                 .ToListAsync();
 
-            List<BeingListModel> models = new List<BeingListModel>();
-            foreach (Being entity in entities)
-            {
-                var model = new BeingListModel();
-                models.Add(model);
-
-                MapEntityToModel(entity, model);
-
-                int entries = await shareStatus.OwnedByOrExplicitlySharedWithUser(db, db.Entries, [userId, ShareStatusService.PublicUserId], connectedUsers)
-                    .Where(e => e.Beings.Contains(entity))
-                    .CountAsync();
-
-                model.Entries = entries;
-            }
-
-            var userNames = await this.userNames.GetUserNamesAsync(models.Select(e => e.UserId).ToArray());
-            for (int i = 0; i < models.Count; i++)
-                models[i].UserName = userNames[i];
-
+            List<BeingListModel> models = await beingListMapper.MapAsync(entities, userId, connectedUsers);
             return Ok(models);
         }
 
@@ -108,6 +93,9 @@ namespace Neptuo.Recollections.Entries.Controllers
         {
             BeingModel model = new BeingModel();
             MapEntityToModel(entity, model);
+
+            if (entity.FamilyId != null)
+                model.FamilyName = await db.Families.Where(f => f.Id == entity.FamilyId).Select(f => f.Name).FirstOrDefaultAsync();
 
             var result = new AuthorizedModel<BeingModel>(model)
             {
@@ -181,14 +169,6 @@ namespace Neptuo.Recollections.Entries.Controllers
             return Ok();
         });
 
-        private void MapEntityToModel(Being entity, BeingListModel model)
-        {
-            model.Id = entity.Id;
-            model.UserId = entity.UserId;
-            model.Name = entity.Name;
-            model.Icon = entity.Icon;
-        }
-
         private void MapEntityToModel(Being entity, BeingModel model)
         {
             model.Id = entity.Id;
@@ -196,6 +176,7 @@ namespace Neptuo.Recollections.Entries.Controllers
             model.Name = entity.Name;
             model.Icon = entity.Icon;
             model.Text = entity.Text;
+            model.FamilyId = entity.FamilyId;
             model.BirthDate = entity.BirthDate;
             model.NameDayMonth = entity.NameDayMonth;
             model.NameDayDay = entity.NameDayDay;

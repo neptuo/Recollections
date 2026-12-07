@@ -38,6 +38,9 @@
                     <InlineLink Value="@FormatNameDay()" Icon="signature" PlaceHolder="No name day..." IsClickable="@Permissions.IsEditable" OnClick="@(() => NameDayPicker.Show())" />
                     <DatePicker @ref="NameDayPicker" Part="DatePickerPart.Day" Value="NameDay" ValueChanged="SaveNameDayAsync" AllowClear="true" AllowYearSelection="false" />
                 </div>
+                <div class="family">
+                    <InlineLink Value="@Model.FamilyName" Icon="people-roof" PlaceHolder="No family..." IsClickable="@(Model.FamilyId != null)" OnClick="@(() => Navigator.OpenFamilyDetail(Model.FamilyId))" />
+                </div>
                 <div class="gps">
                     <MapToggle DialogTitle="@($"{Model.Name}: Map")" Text="@(IsMapLoading ? "Loading locations..." : Markers.Count == 0 ? "No locations..." : $"{Markers.Count} locations")" IsPlaceHolder="@(IsMapLoading || Markers.Count == 0)" IsEnabled="@(!IsMapLoading && Markers.Count != 0)">
                         <Map @ref="mapComponent" Markers="@Markers" MarkerSelected="OnMarkerSelectedAsync" />

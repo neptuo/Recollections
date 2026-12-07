@@ -43,6 +43,9 @@ namespace Neptuo.Recollections.Entries.Migrations
                     b.Property<DateTime>("Created")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("FamilyId")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Icon")
                         .HasColumnType("TEXT");
 
@@ -65,6 +68,8 @@ namespace Neptuo.Recollections.Entries.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("FamilyId");
 
                     b.ToTable("Beings");
                 });
@@ -159,6 +164,28 @@ namespace Neptuo.Recollections.Entries.Migrations
                     b.HasKey("UserId", "EntryId");
 
                     b.ToTable("EntryShares");
+                });
+
+            modelBuilder.Entity("Neptuo.Recollections.Entries.Family", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Icon")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Families");
                 });
 
             modelBuilder.Entity("Neptuo.Recollections.Entries.Image", b =>
@@ -324,6 +351,16 @@ namespace Neptuo.Recollections.Entries.Migrations
                         .HasForeignKey("EntriesId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Neptuo.Recollections.Entries.Being", b =>
+                {
+                    b.HasOne("Neptuo.Recollections.Entries.Family", "Family")
+                        .WithMany()
+                        .HasForeignKey("FamilyId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Family");
                 });
 
             modelBuilder.Entity("Neptuo.Recollections.Entries.Entry", b =>
