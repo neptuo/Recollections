@@ -22,10 +22,10 @@ jobs:
           version="${version#v}"
           echo "value=${version}" >> "$GITHUB_OUTPUT"
 
-      - name: Set up .NET 10
+      - name: Set up .NET 11
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '11.0.x'
 
       - name: Log in to ghcr.io
         uses: docker/login-action@v3

@@ -1,6 +1,5 @@
-#:sdk Aspire.AppHost.Sdk@13.4.6
-#:project .\Recollections.Api\Recollections.Api.csproj
-#:project .\Recollections.Blazor.UI\Recollections.Blazor.UI.csproj
+#:package Aspire.Hosting.AppHost
+#:package Aspire.Hosting.Dotnet
 
 var builder = DistributedApplication.CreateBuilder(new DistributedApplicationOptions 
 {
@@ -11,7 +10,7 @@ var builder = DistributedApplication.CreateBuilder(new DistributedApplicationOpt
 string azureFileShareConnectionString = null;
 
 var api = builder
-    .AddProject<Projects.Recollections_Api>("api")
+    .AddDotnetProject("api", "Recollections.Api/Recollections.Api.csproj")
     .WithEnvironment(context =>
     {
         if (azureFileShareConnectionString != null)
@@ -26,7 +25,7 @@ var api = builder
 var isWatch = true;
 if (isWatch)
 {
-    var uiProjectDirectory = Path.GetDirectoryName(new Projects.Recollections_Blazor_UI().ProjectPath)!;
+    var uiProjectDirectory = Path.Combine(builder.AppHostDirectory, "Recollections.Blazor.UI");
 
     builder
         .AddExecutable("ui", "dotnet", uiProjectDirectory, ["watch", "--non-interactive", "--verbose"])
@@ -44,7 +43,7 @@ if (isWatch)
 else
 {
     builder
-        .AddProject<Projects.Recollections_Blazor_UI>("ui")
+        .AddDotnetProject("ui", "Recollections.Blazor.UI/Recollections.Blazor.UI.csproj")
         .WithReference(api);
 }
 
