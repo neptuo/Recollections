@@ -1,4 +1,4 @@
-@page "/families/{FamilyId}"
+﻿@page "/families/{FamilyId}"
 @inherits UserStateAuthenticatedComponentBase
 
 <DocumentTitle Value="@(Model?.Name ?? "Family...")" />
@@ -30,16 +30,7 @@
             <div class="row mt-3">
                 <ListView Items="@Model.Beings" IsLoading="false" EmptyMessage="There are no beings in this family..." EmptyColWrapper="true" Context="being">
                     <div class="col-sm-12 col-md-6 col-lg-4 col-xl-3 mb-4">
-                        <BeingCard Model="being" CardCssClass="h-100" OnCardClick="@(() => Navigator.OpenBeingDetail(being.Id))">
-                            <AfterTitleContent>
-                                @if (Permissions.IsEditable)
-                                {
-                                    <span title="Remove from family" @onclick:stopPropagation="true">
-                                        <Icon Identifier="xmark fs-5 card-header-spread-icon" OnClick="@(() => RemoveBeingAsync(being))" />
-                                    </span>
-                                }
-                            </AfterTitleContent>
-                        </BeingCard>
+                        <BeingCard Model="being" CardCssClass="h-100" OnCardClick="@(() => Navigator.OpenBeingDetail(being.Id))" />
                     </div>
                 </ListView>
             </div>

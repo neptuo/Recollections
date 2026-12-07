@@ -39,7 +39,7 @@
                     <DatePicker @ref="NameDayPicker" Part="DatePickerPart.Day" Value="NameDay" ValueChanged="SaveNameDayAsync" AllowClear="true" AllowYearSelection="false" />
                 </div>
                 <div class="family">
-                    <InlineLink Value="@Model.FamilyName" Icon="people-roof" PlaceHolder="No family..." IsClickable="@(Model.FamilyId != null)" OnClick="@(() => Navigator.OpenFamilyDetail(Model.FamilyId))" />
+                    <InlineLink Value="@Model.FamilyName" Icon="people-roof" PlaceHolder="No family..." IsClickable="@(Permissions.IsEditable || Model.FamilyId != null)" OnClick="OnFamilyClick" />
                 </div>
                 <div class="gps">
                     <MapToggle DialogTitle="@($"{Model.Name}: Map")" Text="@(IsMapLoading ? "Loading locations..." : Markers.Count == 0 ? "No locations..." : $"{Markers.Count} locations")" IsPlaceHolder="@(IsMapLoading || Markers.Count == 0)" IsEnabled="@(!IsMapLoading && Markers.Count != 0)">
@@ -86,6 +86,7 @@
 
     <EntryCardPopover @ref="entryPopover" Model="PopoverHandler.SelectedEntry" />
 
+    <FamilyPicker @ref="FamilyPicker" Selected="SaveFamilyAsync" />
     <BeingIconPicker @ref="IconPicker" Value="@Model.Icon" Selected="@(async value => await SaveIconAsync(value))" />
 
     <Offcanvas @ref="StoriesOffcanvas" class="offcanvas-half" Direction="start" Title="@($"Stories with {Model.Name}")" IsBodyRenderedLazily="true">

@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Net.Http.Json;
 using Neptuo.Recollections.Entries.Beings;
 using Neptuo.Recollections.Entries.Families;
@@ -26,6 +26,7 @@ public class FamilyAccessTests : IClassFixture<ApiFactory>, IAsyncLifetime
     private const string AddableBeingId = "f-being-addable";
     private const string DeletedFamilyBeingId = "f-being-deleted-family";
     private const string CoOwnerBeingId = "f-being-coowner";
+    private const string SharedReadBeingId = "f-being-shared-read";
 
     private const string FamilyId = "f-family";
     private const string EmptyFamilyId = "f-family-empty";
@@ -55,8 +56,10 @@ public class FamilyAccessTests : IClassFixture<ApiFactory>, IAsyncLifetime
             await DatabaseSeeder.SeedBeing(entriesDb, AddableBeingId, OwnerUserId, isSharingInherited: true);
             await DatabaseSeeder.SeedBeing(entriesDb, DeletedFamilyBeingId, OwnerUserId, isSharingInherited: true);
             await DatabaseSeeder.SeedBeing(entriesDb, CoOwnerBeingId, CoOwnerUserId, isSharingInherited: false);
+            await DatabaseSeeder.SeedBeing(entriesDb, SharedReadBeingId, OwnerUserId, isSharingInherited: false);
+            await DatabaseSeeder.SeedBeingShare(entriesDb, SharedReadBeingId, CoOwnerUserId, Permission.Read);
 
-            await DatabaseSeeder.SeedFamily(entriesDb, FamilyId, OwnerUserId, InheritedBeingId, PrivateBeingId);
+            await DatabaseSeeder.SeedFamily(entriesDb, FamilyId, OwnerUserId, InheritedBeingId, PrivateBeingId, SharedReadBeingId);
             await DatabaseSeeder.SeedFamily(entriesDb, EmptyFamilyId, OwnerUserId);
             await DatabaseSeeder.SeedFamily(entriesDb, DeletedFamilyId, OwnerUserId, DeletedFamilyBeingId);
         });
@@ -194,6 +197,15 @@ public class FamilyAccessTests : IClassFixture<ApiFactory>, IAsyncLifetime
         // CoOwner can edit the family, but only reads the owner's user being.
         var client = factory.CreateClientForUser(CoOwnerUserId, CoOwnerUserName);
         var response = await client.PutAsync($"/api/families/{FamilyId}/beings/{OwnerUserId}", null);
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task RemoveBeing_WithoutCoOwnerOnBeing_ReturnsUnauthorized()
+    {
+        // CoOwner can edit the family, but only reads this member.
+        var client = factory.CreateClientForUser(CoOwnerUserId, CoOwnerUserName);
+        var response = await client.DeleteAsync($"/api/families/{FamilyId}/beings/{SharedReadBeingId}");
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 

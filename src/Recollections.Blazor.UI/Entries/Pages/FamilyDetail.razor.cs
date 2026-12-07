@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Components;
+﻿using Microsoft.AspNetCore.Components;
 using Neptuo.Recollections.Accounts.Components;
 using Neptuo.Recollections.Components;
 using Neptuo.Recollections.Entries.Beings;
@@ -86,20 +86,6 @@ namespace Neptuo.Recollections.Entries.Pages
             await Api.AddFamilyBeingAsync(Model.Id, being.Id);
             Candidates.Remove(being);
             await LoadAsync();
-        }
-
-        protected async Task RemoveBeingAsync(BeingListModel being)
-        {
-            if (await Navigator.AskAsync($"Do you really want to remove '{being.Name}' from family '{Model.Name}'?"))
-            {
-                await Api.RemoveFamilyBeingAsync(Model.Id, being.Id);
-
-                // Non-owners see the family only through its members they can read.
-                if (!Permissions.IsOwner && Model.Beings.All(b => b.Id == being.Id))
-                    Navigator.OpenFamilies();
-                else
-                    await LoadAsync();
-            }
         }
 
         protected async Task DeleteAsync()

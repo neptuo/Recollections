@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Neptuo.Recollections.Accounts;
@@ -202,8 +202,8 @@ namespace Neptuo.Recollections.Entries.Controllers
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public Task<IActionResult> RemoveBeing(string id, string beingId) => RunFamilyAsync(id, Permission.CoOwner, (family, familyPermission) =>
-            RunBeingAsync(beingId, Permission.Read, async being =>
+        public Task<IActionResult> RemoveBeing(string id, string beingId) => RunFamilyAsync(id, Permission.Read, (family, familyPermission) =>
+            RunBeingAsync(beingId, Permission.CoOwner, async being =>
             {
                 if (being.FamilyId != family.Id)
                     return NotFound();

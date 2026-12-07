@@ -3,6 +3,7 @@ using Neptuo.Recollections.Accounts.Components;
 using Neptuo.Recollections.Components;
 using Neptuo.Recollections.Entries.Beings;
 using Neptuo.Recollections.Entries.Components;
+using Neptuo.Recollections.Entries.Families;
 using Neptuo.Recollections.Entries.Stories;
 using Neptuo.Recollections.Sharing;
 using System;
@@ -44,6 +45,27 @@ namespace Neptuo.Recollections.Entries.Pages
         };
 
         protected BeingIconPicker IconPicker { get; set; }
+        protected FamilyPicker FamilyPicker { get; set; }
+
+        protected void OnFamilyClick()
+        {
+            if (Permissions.IsEditable)
+                FamilyPicker.Show(Model.FamilyId);
+            else if (Model.FamilyId != null)
+                Navigator.OpenFamilyDetail(Model.FamilyId);
+        }
+
+        protected async Task SaveFamilyAsync(FamilyListModel family)
+        {
+            if (family == null)
+                await Api.RemoveFamilyBeingAsync(Model.FamilyId, Model.Id);
+            else
+                await Api.AddFamilyBeingAsync(family.Id, Model.Id);
+
+            Model.FamilyId = family?.Id;
+            Model.FamilyName = family?.Name;
+            StateHasChanged();
+        }
 
         protected MapPopoverHandler PopoverHandler { get; } = new();
         protected Map mapComponent;
