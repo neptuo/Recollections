@@ -126,29 +126,19 @@ namespace Neptuo.Recollections.Entries
                     entity.When = creationTime;
                 }
 
-                if (metadata.ContainerMetadata.TryGetValue("location", out var locationRaw))
+                if (metadata.ContainerMetadata.TryGetValue("location", out var locationRaw)
+                    && Iso6709LocationParser.TryParse(locationRaw, out var latitude, out var longitude, out var altitude))
                 {
-                    locationRaw = locationRaw.Trim('/');
-                    var parts = locationRaw.Split('+', StringSplitOptions.RemoveEmptyEntries);
-                    if (parts.Length >= 2)
-                    {
-                        if (double.TryParse(parts[0], CultureInfo.InvariantCulture, out var latitude) && double.TryParse(parts[1], CultureInfo.InvariantCulture, out var longitude))
-                        {
-                            if (entity.Location == null)
-                                entity.Location = new();
+                    if (entity.Location == null)
+                        entity.Location = new();
 
-                            entity.Location.Latitude = latitude;
-                            entity.Location.Longitude = longitude;
+                    entity.Location.Latitude = latitude;
+                    entity.Location.Longitude = longitude;
 
-                            if (parts.Length >= 3)
-                            {
-                                if (double.TryParse(parts[2], CultureInfo.InvariantCulture, out var altitude))
-                                    entity.Location.Altitude = altitude;
-                            }
+                    if (altitude != null)
+                        entity.Location.Altitude = altitude;
 
-                            MediaLocationSanitizer.Normalize(entity.Location);
-                        }
-                    }
+                    MediaLocationSanitizer.Normalize(entity.Location);
                 }
             }
         }

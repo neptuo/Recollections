@@ -51,10 +51,10 @@ namespace Neptuo.Recollections.Entries
             ?? Find<DateTime>(ExifTags.DateTime);
 
         public double? FindLatitude()
-            => FindCoordinate(ExifTags.GPSLatitude);
+            => FindCoordinate(ExifTags.GPSLatitude, ExifTags.GPSLatitudeRef, "S");
 
         public double? FindLongitude()
-            => FindCoordinate(ExifTags.GPSLongitude);
+            => FindCoordinate(ExifTags.GPSLongitude, ExifTags.GPSLongitudeRef, "W");
 
         public double? FindAltitude()
         {
@@ -76,7 +76,7 @@ namespace Neptuo.Recollections.Entries
             return altitudeMeters;
         }
 
-        private double? FindCoordinate(ExifTags type)
+        private double? FindCoordinate(ExifTags type, ExifTags referenceType, string negativeReference)
         {
             if (reader == null)
                 return null;
@@ -85,6 +85,12 @@ namespace Neptuo.Recollections.Entries
                 return null;
 
             double value = ToDoubleCoordinates(coordinates);
+            if (TryGetTagValue(referenceType, out string reference)
+                && string.Equals(reference, negativeReference, StringComparison.OrdinalIgnoreCase))
+            {
+                value = -value;
+            }
+
             return type switch
             {
                 ExifTags.GPSLatitude => CoordinateBounds.NormalizeLatitude(value),
