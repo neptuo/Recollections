@@ -10,7 +10,6 @@ window.Pwa = {
     Update: async function () {
         var registration = await navigator.serviceWorker.ready;
         if (registration.waiting != null) {
-            userTriggeredUpdate = true;
             registration.waiting.postMessage({ action: 'skipWaiting' });
         }
     },
@@ -92,8 +91,6 @@ window.addEventListener('beforeinstallprompt', function (e) {
     Pwa.installable();
 });
 
-var userTriggeredUpdate = false;
-
 if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' }).then(function (registration) {
         registration.addEventListener('updatefound', function () {
@@ -111,9 +108,15 @@ if ("serviceWorker" in navigator) {
         console.error('Service worker: Failed to register.', error);
     });
 
+    var wasControlled = !!navigator.serviceWorker.controller;
     var isRefreshing = false;
     navigator.serviceWorker.addEventListener('controllerchange', function () {
-        if (!userTriggeredUpdate || isRefreshing) {
+        if (!wasControlled) {
+            wasControlled = !!navigator.serviceWorker.controller;
+            return;
+        }
+
+        if (isRefreshing) {
             return;
         }
 

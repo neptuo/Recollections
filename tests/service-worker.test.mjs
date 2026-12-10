@@ -82,20 +82,27 @@ test('manual checks wait for asset installation and leave activation to the user
     await app.pwa.Update();
     assert.equal(worker.messages[0].action, 'skipWaiting');
     app.serviceWorker.dispatchEvent(new Event('controllerchange'));
-    app.serviceWorker.dispatchEvent(new Event('controllerchange'));
     assert.equal(app.reloads(), 1);
 });
 
-test('an existing waiting update can be shown again without automatic activation', async () => {
+test('all controlled tabs reload when an update is activated in one tab', async () => {
     const worker = createWorker();
     worker.state = 'installed';
     const app = await setup({ waiting: worker });
+    const otherWorker = createWorker();
+    otherWorker.state = 'installed';
+    const otherTab = await setup({ waiting: otherWorker });
     assert.equal(app.notifications.length, 1);
     assert.equal(await app.pwa.CheckForUpdate(), true);
     assert.equal(app.notifications.length, 2);
     assert.equal(worker.messages.length, 0);
+
+    await app.pwa.Update();
+    assert.equal(worker.messages[0].action, 'skipWaiting');
     app.serviceWorker.dispatchEvent(new Event('controllerchange'));
-    assert.equal(app.reloads(), 0);
+    otherTab.serviceWorker.dispatchEvent(new Event('controllerchange'));
+    assert.equal(app.reloads(), 1);
+    assert.equal(otherTab.reloads(), 1);
 });
 
 test('workers already installing at registration are tracked', async () => {
@@ -141,9 +148,12 @@ test('first installation neither announces an update nor reloads on clients.clai
     const app = await setup({ controlled: false, installing: worker });
     app.finishInstall(worker);
     await flush();
+    app.serviceWorker.controller = {};
     app.serviceWorker.dispatchEvent(new Event('controllerchange'));
     assert.equal(app.notifications.length, 0);
     assert.equal(app.reloads(), 0);
+    app.serviceWorker.dispatchEvent(new Event('controllerchange'));
+    assert.equal(app.reloads(), 1);
 });
 
 test('the published worker finishes caching without skipping the waiting phase', async () => {
