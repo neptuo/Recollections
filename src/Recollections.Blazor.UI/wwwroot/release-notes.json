@@ -1,5 +1,14 @@
 [
     {
+        "version": "0.24.1",
+        "milestone": 66,
+        "breakingChanges": [],
+        "newFeatures": [],
+        "bugFixes": [
+            "PWA updates are now detected reliably and activate only when you choose, with open tabs refreshed afterward"
+        ]
+    },
+    {
         "version": "0.24.0",
         "milestone": 65,
         "breakingChanges": [],
