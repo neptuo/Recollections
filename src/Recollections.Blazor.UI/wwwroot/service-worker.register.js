@@ -7,30 +7,31 @@ window.Pwa = {
             });
         }
     },
-    Update: function () {
-        navigator.serviceWorker.ready.then(function (registration) {
-            var newWorker = null;
-            if (registration.waiting != null) {
-                newWorker = registration.waiting;
-            }
-
-            if (newWorker != null) {
-                newWorker.postMessage({ action: 'skipWaiting' });
-            }
-        });
+    Update: async function () {
+        var registration = await navigator.serviceWorker.ready;
+        if (registration.waiting != null) {
+            userTriggeredUpdate = true;
+            registration.waiting.postMessage({ action: 'skipWaiting' });
+        }
     },
     CheckForUpdate: async function () {
         if (!("serviceWorker" in navigator)) {
             return false;
         }
 
-        try {
-            var registration = await navigator.serviceWorker.ready;
-            await registration.update();
-            return registration.waiting != null;
-        } catch {
-            return false;
+        var registration = await navigator.serviceWorker.ready;
+        await registration.update();
+        if (registration.waiting != null) {
+            await Pwa.updateable();
+            return true;
         }
+
+        // update() can resolve while the new worker is still caching assets.
+        if (registration.installing != null) {
+            await waitForServiceWorkerInstallation(registration.installing);
+        }
+
+        return registration.waiting != null;
     },
     Version: async function () {
         try {
@@ -52,14 +53,37 @@ window.Pwa = {
     },
     updateable: async () => {
         await Recollections.WaitForDotNet();
-        DotNet.invokeMethodAsync('Recollections.Blazor.UI', 'Pwa.Updateable');
+        await DotNet.invokeMethodAsync('Recollections.Blazor.UI', 'Pwa.Updateable');
     }
 };
 
-function activateWaitingServiceWorker(registration) {
-    var waiting = registration.waiting;
-    if (waiting != null) {
-        waiting.postMessage({ action: 'skipWaiting' });
+function waitForServiceWorkerInstallation(worker) {
+    return new Promise(function (resolve, reject) {
+        function onStateChange() {
+            if (worker.state === 'installed' || worker.state === 'redundant') {
+                worker.removeEventListener('statechange', onStateChange);
+                if (worker.state === 'installed') {
+                    resolve();
+                } else {
+                    reject(new Error('Service worker update installation failed.'));
+                }
+            }
+        }
+
+        worker.addEventListener('statechange', onStateChange);
+        onStateChange();
+    });
+}
+
+function trackInstallingServiceWorker(registration) {
+    if (registration.installing != null) {
+        waitForServiceWorkerInstallation(registration.installing).then(function () {
+            if (navigator.serviceWorker.controller) {
+                return Pwa.updateable();
+            }
+        }).catch(function (error) {
+            console.error('Service worker: Failed to prepare update.', error);
+        });
     }
 }
 
@@ -68,45 +92,32 @@ window.addEventListener('beforeinstallprompt', function (e) {
     Pwa.installable();
 });
 
-if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register('service-worker.js').then(function (registration) {
-        activateWaitingServiceWorker(registration);
+var userTriggeredUpdate = false;
 
-        if (registration.waiting !== null) {
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' }).then(function (registration) {
+        registration.addEventListener('updatefound', function () {
+            trackInstallingServiceWorker(registration);
+        });
+
+        if (registration.waiting != null) {
             if (navigator.serviceWorker.controller) {
                 Pwa.updateable();
             }
         } else {
-            registration.addEventListener("updatefound", function () {
-                var installing = registration.installing;
-                if (installing !== null) {
-                    installing.addEventListener("statechange", function () {
-                        switch (installing.state) {
-                            case 'installed':
-                                activateWaitingServiceWorker(registration);
-                                if (navigator.serviceWorker.controller) {
-                                    Pwa.updateable();
-                                }
-
-                                break;
-                        }
-                    });
-                } else if (registration.waiting !== null) {
-                    if (navigator.serviceWorker.controller) {
-                        Pwa.updateable();
-                    }
-                }
-            });
+            trackInstallingServiceWorker(registration);
         }
+    }).catch(function (error) {
+        console.error('Service worker: Failed to register.', error);
     });
 
     var isRefreshing = false;
     navigator.serviceWorker.addEventListener('controllerchange', function () {
-        if (isRefreshing) {
+        if (!userTriggeredUpdate || isRefreshing) {
             return;
         }
 
-        window.location.reload();
         isRefreshing = true;
+        window.location.reload();
     });
 }
