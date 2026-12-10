@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Routing;
+using Microsoft.JSInterop;
 using Neptuo.Recollections.Accounts;
 using Neptuo.Recollections.Accounts.Components;
 using Neptuo.Recollections.Commons.Components;
@@ -79,9 +80,16 @@ public partial class HeadLayout : IDisposable
     {
         ThemeToast.Show("Checking for updates...", duration: 3000);
 
-        bool hasUpdate = await PwaInstallInterop.CheckForUpdateAsync();
-        if (!hasUpdate)
-            ThemeToast.Show("You are using the latest version.");
+        try
+        {
+            bool hasUpdate = await PwaInstallInterop.CheckForUpdateAsync();
+            if (!hasUpdate)
+                ThemeToast.Show("You are using the latest version.");
+        }
+        catch (JSException)
+        {
+            ThemeToast.Show("Unable to check for updates. Please try again.");
+        }
     }
 
     private void OnLocationChanged(string url)

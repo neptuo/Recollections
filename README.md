@@ -42,6 +42,19 @@ Ctrl+Shift+B
 
 - Compile SCSS
 
+### PWA updates
+
+Production updates finish caching before the update screen is shown. They activate
+only when the user clicks "Activate the update" (or all app tabs are closed).
+Manual checks wait for installation and report check failures separately from
+"You are using the latest version."
+
+Run the service-worker regression tests with Node.js 22 or later:
+
+```sh
+node --test tests/service-worker.test.mjs
+```
+
 ### Add migration
 
 Execute from command line in root git repository folder:
